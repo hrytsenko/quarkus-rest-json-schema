@@ -10,13 +10,13 @@
 
   <properties>
     <maven.compiler.release>25</maven.compiler.release>
-    <compiler-plugin.version>3.14.1</compiler-plugin.version>
-    <surefire-plugin.version>3.5.4</surefire-plugin.version>
-    <lombok.version>1.18.42</lombok.version>
+    <compiler-plugin.version>3.16.0</compiler-plugin.version>
+    <surefire-plugin.version>3.6.1</surefire-plugin.version>
+    <lombok.version>1.18.48</lombok.version>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
     <quarkus.platform.group-id>io.quarkus.platform</quarkus.platform.group-id>
-    <quarkus.platform.version>3.34.1</quarkus.platform.version>
+    <quarkus.platform.version>3.40.1.2</quarkus.platform.version>
   </properties>
 
   <dependencyManagement>
@@ -49,7 +49,7 @@
     <dependency>
       <groupId>tools.jackson.dataformat</groupId>
       <artifactId>jackson-dataformat-yaml</artifactId>
-      <version>3.1.0</version>
+      <version>3.1.8</version>
     </dependency>
     <dependency>
       <groupId>com.github.erosb</groupId>
@@ -121,7 +121,7 @@
           <plugin>
             <groupId>org.jacoco</groupId>
             <artifactId>jacoco-maven-plugin</artifactId>
-            <version>0.8.14</version>
+            <version>0.8.16</version>
             <executions>
               <execution>
                 <id>prepare-agent</id>
