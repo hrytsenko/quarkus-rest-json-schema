@@ -47,17 +47,3 @@ Use `@ValidateResponse` to enforce a response schema:
         """)
 public GetPhoneResponse getPhone(@PathParam("username") String username) {}
 ```
-
-## Usage
-
-Start the application:
-
-```shell
-quarkus dev
-```
-
-Execute API tests:
-
-```shell
-docker run --rm -t -v ${PWD}:/workdir jetbrains/intellij-http-client -D explore.rest
-```

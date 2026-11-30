@@ -15,7 +15,7 @@ jobs:
       - name: Prepare environment
         uses: actions/setup-java@v6
         with:
-          java-version: '25'
+          java-version: '21'
           distribution: 'temurin'
           cache: 'maven'
       - name: Configure Wrapper

@@ -115,12 +115,12 @@ class ValidateResponseTest {
     wrapper.stream = new ByteArrayOutputStream();
 
     var context = mock(WriterInterceptorContext.class);
-    doAnswer(_ -> wrapper.stream).when(context).getOutputStream();
+    doAnswer(it -> wrapper.stream).when(context).getOutputStream();
     doAnswer(it -> {
       wrapper.stream = it.getArgument(0, OutputStream.class);
       return null;
     }).when(context).setOutputStream(any());
-    doAnswer(_ -> {
+    doAnswer(it -> {
       context.getOutputStream().write(responseBody.getBytes());
       context.getOutputStream().flush();
       return null;
