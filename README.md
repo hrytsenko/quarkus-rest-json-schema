@@ -1,8 +1,10 @@
 # Quarkus REST JSON Schema
 
-Validate requests and responses using [JSON Schema](https://json-schema.org/) (YAML format) with Quarkus REST.
+[![JitPack](https://jitpack.io/v/hrytsenko/quarkus-rest-json-schema.svg)](https://jitpack.io/#hrytsenko/quarkus-rest-json-schema)
 
-The example focuses on the following well-known vulnerabilities:
+A Quarkus extension that validates Quarkus REST requests and responses against [JSON Schema](https://json-schema.org/) written in YAML.
+
+It helps mitigate the following well-known vulnerabilities:
 
 * [API3:2023 Broken Object Property Level Authorization](https://owasp.org/API-Security/editions/2023/en/0xa3-broken-object-property-level-authorization/)
 * [CWE-20: Improper Input Validation](https://cwe.mitre.org/data/definitions/20.html)
@@ -13,8 +15,8 @@ The example focuses on the following well-known vulnerabilities:
 Requires Quarkus 4.0+ and Java 21+.
 
 The extension is published with [JitPack](https://jitpack.io/#hrytsenko/quarkus-rest-json-schema).
-Add the repository and the dependency to your `pom.xml`, replacing `VERSION` with
-a [release tag](https://github.com/hrytsenko/quarkus-rest-json-schema/tags):
+Add the repository and the dependency to your `pom.xml`
+(see [releases](https://github.com/hrytsenko/quarkus-rest-json-schema/tags) for other versions):
 
 ```xml
 <repositories>
@@ -29,13 +31,15 @@ a [release tag](https://github.com/hrytsenko/quarkus-rest-json-schema/tags):
 <dependency>
   <groupId>com.github.hrytsenko.quarkus-rest-json-schema</groupId>
   <artifactId>quarkus-rest-json-schema</artifactId>
-  <version>VERSION</version>
+  <version>1.0.0</version>
 </dependency>
 ```
 
 Quarkus resolves the matching `quarkus-rest-json-schema-deployment` artifact from the same repository at build time.
 
-## Example
+## Usage
+
+Both annotations are in the `hrytsenko.rest.jsonschema` package and go on resource methods.
 
 Use `@ValidateRequest` to enforce a request schema:
 
@@ -74,3 +78,7 @@ Use `@ValidateResponse` to enforce a response schema:
         """)
 public GetPhoneResponse getPhone(@PathParam("username") String username) {}
 ```
+
+When a body violates the schema, the extension logs the violations at `ERROR` level and rejects the call.
+An invalid request is rejected with `400 Bad Request` before the resource method is called.
+An invalid response is replaced with `500 Internal Server Error`, so the invalid payload never reaches the client.
