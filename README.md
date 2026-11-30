@@ -8,6 +8,33 @@ The example focuses on the following well-known vulnerabilities:
 * [CWE-20: Improper Input Validation](https://cwe.mitre.org/data/definitions/20.html)
 * [CWE-200: Exposure of Sensitive Information to an Unauthorized Actor](https://cwe.mitre.org/data/definitions/200.html)
 
+## Installation
+
+Requires Quarkus 4.0+ and Java 21+.
+
+The extension is published with [JitPack](https://jitpack.io/#hrytsenko/quarkus-rest-json-schema).
+Add the repository and the dependency to your `pom.xml`, replacing `VERSION` with
+a [release tag](https://github.com/hrytsenko/quarkus-rest-json-schema/tags):
+
+```xml
+<repositories>
+  <repository>
+    <id>jitpack.io</id>
+    <url>https://jitpack.io</url>
+  </repository>
+</repositories>
+```
+
+```xml
+<dependency>
+  <groupId>com.github.hrytsenko.quarkus-rest-json-schema</groupId>
+  <artifactId>quarkus-rest-json-schema</artifactId>
+  <version>VERSION</version>
+</dependency>
+```
+
+Quarkus resolves the matching `quarkus-rest-json-schema-deployment` artifact from the same repository at build time.
+
 ## Example
 
 Use `@ValidateRequest` to enforce a request schema:

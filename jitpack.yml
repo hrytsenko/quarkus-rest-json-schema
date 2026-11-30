@@ -1,0 +1,5 @@
+jdk:
+  - openjdk21
+install:
+  - ./mvnw -B -ntp org.codehaus.mojo:versions-maven-plugin:2.25.3:set -DnewVersion=$VERSION -DgenerateBackupPoms=false
+  - ./mvnw -B -ntp install -DskipTests
