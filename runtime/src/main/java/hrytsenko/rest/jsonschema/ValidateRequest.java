@@ -27,7 +27,8 @@ import lombok.extern.slf4j.Slf4j;
 @Retention(RetentionPolicy.RUNTIME)
 public @interface ValidateRequest {
 
-  @Nonbinding String schema() default "";
+  @Nonbinding
+  String schema() default "";
 
   @Slf4j
   @Provider
@@ -43,28 +44,24 @@ public @interface ValidateRequest {
     @SneakyThrows
     @Override
     public Object aroundReadFrom(ReaderInterceptorContext context) {
-      log.debug("Validate request for '{}:{}'",
+      log.debug(
+          "Validate request for '{}:{}'",
           resource.getResourceClass().getSimpleName(),
           resource.getResourceMethod().getName());
 
       var originalContent = context.getInputStream().readAllBytes();
 
       var request = new String(originalContent, StandardCharsets.UTF_8);
-      var schema = resource.getResourceMethod()
-          .getAnnotation(ValidateRequest.class).schema();
+      var schema = resource.getResourceMethod().getAnnotation(ValidateRequest.class).schema();
       try {
         validator.validate(request, schema);
       } catch (SchemaValidator.Exception exception) {
         log.error("Invalid request: {}", exception.getViolations());
-        throw new WebApplicationException(
-            Response.status(Response.Status.BAD_REQUEST).build());
+        throw new WebApplicationException(Response.status(Response.Status.BAD_REQUEST).build());
       }
 
       context.setInputStream(new ByteArrayInputStream(originalContent));
       return context.proceed();
     }
-
   }
-
-
 }

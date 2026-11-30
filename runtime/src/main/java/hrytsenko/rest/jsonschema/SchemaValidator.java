@@ -18,27 +18,23 @@ public class SchemaValidator {
 
   @SneakyThrows
   public void validate(String jsonContent, String yamlSchema) {
-    String jsonSchema = JSON_WRITER.writeValueAsString(
-        YAML_READER.readValue(yamlSchema, Object.class));
+    String jsonSchema =
+        JSON_WRITER.writeValueAsString(YAML_READER.readValue(yamlSchema, Object.class));
 
     try {
       SchemaLoader.load(new JSONObject(jsonSchema)).validate(new JSONObject(jsonContent));
     } catch (ValidationException exception) {
       throw new Exception("Validation failed", exception.getAllMessages());
     }
-
   }
 
   public static class Exception extends RuntimeException {
 
-    @Getter
-    private final List<String> violations;
+    @Getter private final List<String> violations;
 
     public Exception(String message, List<String> violations) {
       super(message);
       this.violations = violations;
     }
-
   }
-
 }

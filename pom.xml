@@ -34,6 +34,7 @@
     <compiler-plugin.version>3.16.0</compiler-plugin.version>
     <surefire-plugin.version>3.6.1</surefire-plugin.version>
     <jar-plugin.version>3.5.1</jar-plugin.version>
+    <spotless-plugin.version>3.12.0</spotless-plugin.version>
 
     <quarkus.version>4.0.1</quarkus.version>
     <lombok.version>1.18.48</lombok.version>
@@ -117,6 +118,17 @@
             <java.util.logging.manager>org.jboss.logmanager.LogManager</java.util.logging.manager>
             <maven.home>${maven.home}</maven.home>
           </systemPropertyVariables>
+        </configuration>
+      </plugin>
+      <plugin>
+        <groupId>com.diffplug.spotless</groupId>
+        <artifactId>spotless-maven-plugin</artifactId>
+        <version>${spotless-plugin.version}</version>
+        <configuration>
+          <lineEndings>UNIX</lineEndings>
+          <java>
+            <googleJavaFormat/>
+          </java>
         </configuration>
       </plugin>
     </plugins>

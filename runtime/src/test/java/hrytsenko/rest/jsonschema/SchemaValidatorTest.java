@@ -16,13 +16,15 @@ class SchemaValidatorTest {
 
   @Test
   void validContent() {
-    String content = """
+    String content =
+        """
         {
           "foo": "bar"
         }
         """;
 
-    final var schema = """
+    final var schema =
+        """
         type: object
         properties:
           foo:
@@ -36,12 +38,14 @@ class SchemaValidatorTest {
 
   @Test
   void invalidContent() {
-    String content = """
+    String content =
+        """
         {
         }
         """;
 
-    final var schema = """
+    final var schema =
+        """
         type: object
         properties:
           foo:
@@ -52,5 +56,4 @@ class SchemaValidatorTest {
 
     assertThrows(SchemaValidator.Exception.class, () -> validator.validate(content, schema));
   }
-
 }

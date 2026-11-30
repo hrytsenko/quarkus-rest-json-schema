@@ -30,7 +30,8 @@ class ValidateResponseTest {
 
   @Test
   void validResponse() {
-    var response = """
+    var response =
+        """
         {
           "foo": "bar"
         }
@@ -39,7 +40,8 @@ class ValidateResponseTest {
 
     class Resource {
 
-      static final String RESPONSE_SCHEMA = """
+      static final String RESPONSE_SCHEMA =
+          """
           type: object
           properties:
             foo:
@@ -52,7 +54,6 @@ class ValidateResponseTest {
       public String operation() {
         return response;
       }
-
     }
     var interceptor = prepareInterceptor(Resource.class);
 
@@ -63,7 +64,8 @@ class ValidateResponseTest {
 
   @Test
   void invalidResponse() {
-    var response = """
+    var response =
+        """
         {
         }
         """;
@@ -71,7 +73,8 @@ class ValidateResponseTest {
 
     class Resource {
 
-      static final String RESPONSE_SCHEMA = """
+      static final String RESPONSE_SCHEMA =
+          """
           type: object
           properties:
             foo:
@@ -84,14 +87,13 @@ class ValidateResponseTest {
       public String operation() {
         return response;
       }
-
     }
     var interceptor = prepareInterceptor(Resource.class);
 
-    var exception = assertThrows(WebApplicationException.class,
-        () -> interceptor.aroundWriteTo(context));
-    assertEquals(Response.Status.INTERNAL_SERVER_ERROR.getStatusCode(),
-        exception.getResponse().getStatus());
+    var exception =
+        assertThrows(WebApplicationException.class, () -> interceptor.aroundWriteTo(context));
+    assertEquals(
+        Response.Status.INTERNAL_SERVER_ERROR.getStatusCode(), exception.getResponse().getStatus());
 
     verify(validator).validate(response, Resource.RESPONSE_SCHEMA);
   }
@@ -116,17 +118,22 @@ class ValidateResponseTest {
 
     var context = mock(WriterInterceptorContext.class);
     doAnswer(it -> wrapper.stream).when(context).getOutputStream();
-    doAnswer(it -> {
-      wrapper.stream = it.getArgument(0, OutputStream.class);
-      return null;
-    }).when(context).setOutputStream(any());
-    doAnswer(it -> {
-      context.getOutputStream().write(responseBody.getBytes());
-      context.getOutputStream().flush();
-      return null;
-    }).when(context).proceed();
+    doAnswer(
+            it -> {
+              wrapper.stream = it.getArgument(0, OutputStream.class);
+              return null;
+            })
+        .when(context)
+        .setOutputStream(any());
+    doAnswer(
+            it -> {
+              context.getOutputStream().write(responseBody.getBytes());
+              context.getOutputStream().flush();
+              return null;
+            })
+        .when(context)
+        .proceed();
 
     return context;
   }
-
 }

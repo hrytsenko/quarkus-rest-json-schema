@@ -24,39 +24,60 @@ import org.junit.jupiter.api.extension.RegisterExtension;
 class PhoneResourceTest {
 
   @RegisterExtension
-  static final QuarkusExtensionTest TEST = new QuarkusExtensionTest()
-      .withApplicationRoot(jar -> jar.addClasses(PhoneResource.class));
+  static final QuarkusExtensionTest TEST =
+      new QuarkusExtensionTest().withApplicationRoot(jar -> jar.addClasses(PhoneResource.class));
 
   @Test
   void validRequest() {
-    given().contentType(ContentType.JSON).body("""
-        {
-          "phone": "380950000000"
-        }
-        """).when().put("/phones/alice").then().statusCode(204);
+    given()
+        .contentType(ContentType.JSON)
+        .body(
+            """
+            {
+              "phone": "380950000000"
+            }
+            """)
+        .when()
+        .put("/phones/alice")
+        .then()
+        .statusCode(204);
   }
 
   @Test
   void invalidRequest() {
-    given().contentType(ContentType.JSON).body("""
-        {
-          "phone": "+380950000000"
-        }
-        """).when().put("/phones/bob").then().statusCode(400);
+    given()
+        .contentType(ContentType.JSON)
+        .body(
+            """
+            {
+              "phone": "+380950000000"
+            }
+            """)
+        .when()
+        .put("/phones/bob")
+        .then()
+        .statusCode(400);
   }
 
   @Test
   void validResponse() {
-    given().when().get("/phones/alice").then().statusCode(200)
+    given()
+        .when()
+        .get("/phones/alice")
+        .then()
+        .statusCode(200)
         .body("phone", equalTo("380950000000"));
   }
 
   @Test
   void invalidResponse() {
-    given().when().get("/phones/bob").then().statusCode(500)
+    given()
+        .when()
+        .get("/phones/bob")
+        .then()
+        .statusCode(500)
         .body(not(containsString("+380950000000")));
   }
-
 
   @Slf4j
   @Path("/phones/{username}")
@@ -65,7 +86,8 @@ class PhoneResourceTest {
     @GET
     @Produces(MediaType.APPLICATION_JSON)
     @ValidateResponse(
-        schema = """
+        schema =
+            """
             type: object
             properties:
               phone:
@@ -84,14 +106,13 @@ class PhoneResourceTest {
       };
     }
 
-    public record GetPhoneResponse(String phone) {
-
-    }
+    public record GetPhoneResponse(String phone) {}
 
     @PUT
     @Consumes(MediaType.APPLICATION_JSON)
     @ValidateRequest(
-        schema = """
+        schema =
+            """
             type: object
             properties:
               phone:
@@ -105,10 +126,6 @@ class PhoneResourceTest {
       log.info("Set phone for '{}' to '{}'", username, request);
     }
 
-    public record UpdatePhoneRequest(String phone) {
-
-    }
-
+    public record UpdatePhoneRequest(String phone) {}
   }
-
 }

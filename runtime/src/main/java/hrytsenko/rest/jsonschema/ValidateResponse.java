@@ -27,7 +27,8 @@ import lombok.extern.slf4j.Slf4j;
 @Retention(RetentionPolicy.RUNTIME)
 public @interface ValidateResponse {
 
-  @Nonbinding String schema() default "";
+  @Nonbinding
+  String schema() default "";
 
   @Slf4j
   @Provider
@@ -43,7 +44,8 @@ public @interface ValidateResponse {
     @SneakyThrows
     @Override
     public void aroundWriteTo(WriterInterceptorContext context) {
-      log.debug("Validate response for '{}:{}'",
+      log.debug(
+          "Validate response for '{}:{}'",
           resource.getResourceClass().getSimpleName(),
           resource.getResourceMethod().getName());
 
@@ -54,8 +56,7 @@ public @interface ValidateResponse {
       context.proceed();
 
       var response = interceptorStream.toString(StandardCharsets.UTF_8);
-      var schema = resource.getResourceMethod()
-          .getAnnotation(ValidateResponse.class).schema();
+      var schema = resource.getResourceMethod().getAnnotation(ValidateResponse.class).schema();
       try {
         validator.validate(response, schema);
       } catch (SchemaValidator.Exception exception) {
@@ -67,7 +68,5 @@ public @interface ValidateResponse {
       originalStream.write(interceptorStream.toByteArray());
       originalStream.flush();
     }
-
   }
-
 }

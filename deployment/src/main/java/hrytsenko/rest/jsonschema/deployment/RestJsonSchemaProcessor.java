@@ -30,5 +30,4 @@ class RestJsonSchemaProcessor {
         ValidateResponse.class.getName(),
         ValidateResponse.Interceptor.class.getName());
   }
-
 }

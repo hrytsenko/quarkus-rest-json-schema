@@ -27,7 +27,8 @@ class ValidateRequestTest {
 
   @Test
   void validRequest() {
-    var request = """
+    var request =
+        """
         {
           "foo": "bar"
         }
@@ -36,7 +37,8 @@ class ValidateRequestTest {
 
     class Resource {
 
-      static final String REQUEST_SCHEMA = """
+      static final String REQUEST_SCHEMA =
+          """
           type: object
           properties:
             foo:
@@ -49,7 +51,6 @@ class ValidateRequestTest {
       public void operation(String request) {
         /* Do nothing. */
       }
-
     }
     var interceptor = prepareInterceptor(Resource.class);
 
@@ -60,7 +61,8 @@ class ValidateRequestTest {
 
   @Test
   void invalidRequest() {
-    var request = """
+    var request =
+        """
         {
         }
         """;
@@ -68,7 +70,8 @@ class ValidateRequestTest {
 
     class Resource {
 
-      static final String REQUEST_SCHEMA = """
+      static final String REQUEST_SCHEMA =
+          """
           type: object
           properties:
             foo:
@@ -81,12 +84,11 @@ class ValidateRequestTest {
       public void operation(String request) {
         /* Do nothing. */
       }
-
     }
     var interceptor = prepareInterceptor(Resource.class);
 
-    var exception = assertThrows(WebApplicationException.class,
-        () -> interceptor.aroundReadFrom(context));
+    var exception =
+        assertThrows(WebApplicationException.class, () -> interceptor.aroundReadFrom(context));
     assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), exception.getResponse().getStatus());
 
     verify(validator).validate(request, Resource.REQUEST_SCHEMA);
@@ -95,18 +97,14 @@ class ValidateRequestTest {
   @SneakyThrows
   private ValidateRequest.Interceptor prepareInterceptor(Class<?> resourceClass) {
     var resource = mock(ResourceInfo.class);
-    doReturn(resourceClass)
-        .when(resource).getResourceClass();
-    doReturn(resourceClass.getMethod("operation", String.class))
-        .when(resource).getResourceMethod();
+    doReturn(resourceClass).when(resource).getResourceClass();
+    doReturn(resourceClass.getMethod("operation", String.class)).when(resource).getResourceMethod();
     return new ValidateRequest.Interceptor(resource, validator);
   }
 
   private ReaderInterceptorContext prepareContext(String requestBody) {
     var context = mock(ReaderInterceptorContext.class);
-    doReturn(new ByteArrayInputStream(requestBody.getBytes()))
-        .when(context).getInputStream();
+    doReturn(new ByteArrayInputStream(requestBody.getBytes())).when(context).getInputStream();
     return context;
   }
-
 }
