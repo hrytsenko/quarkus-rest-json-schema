@@ -50,14 +50,13 @@ Use `@ValidateRequest` to enforce a request schema:
     schema = """
         type: object
         properties:
-          phone:
+          foo:
             type: string
-            pattern: '^\\d{12}$'
         required:
-          - phone
+          - foo
         additionalProperties: false
         """)
-public void updatePhone(@PathParam("username") String username, UpdatePhoneRequest request) {}
+public void update(Payload payload) {}
 ```
 
 Use `@ValidateResponse` to enforce a response schema:
@@ -69,16 +68,20 @@ Use `@ValidateResponse` to enforce a response schema:
     schema = """
         type: object
         properties:
-          phone:
+          foo:
             type: string
-            pattern: '^\\d{12}$'
         required:
-          - phone
+          - foo
         additionalProperties: false
         """)
-public GetPhoneResponse getPhone(@PathParam("username") String username) {}
+public Payload get() {}
 ```
 
 When a body violates the schema, the extension logs the violations at `ERROR` level and rejects the call.
 An invalid request is rejected with `400 Bad Request` before the resource method is called.
 An invalid response is replaced with `500 Internal Server Error`, so the invalid payload never reaches the client.
+
+The annotations are checked at build time.
+The build fails with a `DeploymentException` if an annotation is placed on a class instead of a resource method,
+or if its schema is missing, blank, not valid YAML, not a YAML mapping, or not a valid JSON Schema.
+All problems are reported together, each naming the annotation and the class or method it is placed on.
