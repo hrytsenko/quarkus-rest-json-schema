@@ -10,8 +10,6 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
       - name: Prepare environment
         uses: actions/setup-java@v6
         with:
@@ -20,12 +18,5 @@ jobs:
           cache: 'maven'
       - name: Configure Wrapper
         run: chmod +x mvnw
-      - name: Build application
-        env:
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-        run: >
-          ./mvnw -B verify
-          org.sonarsource.scanner.maven:sonar-maven-plugin:sonar
-          -Dsonar.organization=hrytsenko
-          -Dsonar.projectKey=hrytsenko_quarkus-json-api
-          -Pcoverage
+      - name: Build extension
+        run: ./mvnw -B verify

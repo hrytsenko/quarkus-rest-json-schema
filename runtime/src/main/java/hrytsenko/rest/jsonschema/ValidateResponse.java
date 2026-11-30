@@ -1,4 +1,4 @@
-package hrytsenko;
+package hrytsenko.rest.jsonschema;
 
 import jakarta.enterprise.util.Nonbinding;
 import jakarta.ws.rs.ConstrainedTo;
@@ -8,9 +8,9 @@ import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.container.ResourceInfo;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.ext.Provider;
-import jakarta.ws.rs.ext.ReaderInterceptor;
-import jakarta.ws.rs.ext.ReaderInterceptorContext;
-import java.io.ByteArrayInputStream;
+import jakarta.ws.rs.ext.WriterInterceptor;
+import jakarta.ws.rs.ext.WriterInterceptorContext;
+import java.io.ByteArrayOutputStream;
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
@@ -25,46 +25,49 @@ import lombok.extern.slf4j.Slf4j;
 @NameBinding
 @Target({ElementType.TYPE, ElementType.METHOD})
 @Retention(RetentionPolicy.RUNTIME)
-public @interface ValidateRequest {
+public @interface ValidateResponse {
 
   @Nonbinding String schema() default "";
 
   @Slf4j
   @Provider
-  @ValidateRequest
+  @ValidateResponse
   @ConstrainedTo(RuntimeType.SERVER)
   @AllArgsConstructor
   @FieldDefaults(makeFinal = true, level = AccessLevel.PRIVATE)
-  class Interceptor implements ReaderInterceptor {
+  class Interceptor implements WriterInterceptor {
 
     ResourceInfo resource;
     SchemaValidator validator;
 
     @SneakyThrows
     @Override
-    public Object aroundReadFrom(ReaderInterceptorContext context) {
-      log.debug("Validate request for '{}:{}'",
+    public void aroundWriteTo(WriterInterceptorContext context) {
+      log.debug("Validate response for '{}:{}'",
           resource.getResourceClass().getSimpleName(),
           resource.getResourceMethod().getName());
 
-      var originalContent = context.getInputStream().readAllBytes();
+      var originalStream = context.getOutputStream();
+      var interceptorStream = new ByteArrayOutputStream();
+      context.setOutputStream(interceptorStream);
 
-      var request = new String(originalContent, StandardCharsets.UTF_8);
+      context.proceed();
+
+      var response = interceptorStream.toString(StandardCharsets.UTF_8);
       var schema = resource.getResourceMethod()
-          .getAnnotation(ValidateRequest.class).schema();
+          .getAnnotation(ValidateResponse.class).schema();
       try {
-        validator.validate(request, schema);
+        validator.validate(response, schema);
       } catch (SchemaValidator.Exception exception) {
-        log.error("Invalid request: {}", exception.getViolations());
+        log.error("Invalid response: {}", exception.getViolations());
         throw new WebApplicationException(
-            Response.status(Response.Status.BAD_REQUEST).build());
+            Response.status(Response.Status.INTERNAL_SERVER_ERROR).build());
       }
 
-      context.setInputStream(new ByteArrayInputStream(originalContent));
-      return context.proceed();
+      originalStream.write(interceptorStream.toByteArray());
+      originalStream.flush();
     }
 
   }
-
 
 }

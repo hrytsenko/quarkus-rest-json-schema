@@ -1,0 +1,9 @@
+name: REST JSON Schema
+metadata:
+  keywords:
+    - rest
+    - validation
+    - json-schema
+  categories:
+    - web
+  status: preview

@@ -1,4 +1,4 @@
-package hrytsenko;
+package hrytsenko.rest.jsonschema;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import java.util.List;

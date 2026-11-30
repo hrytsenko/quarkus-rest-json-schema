@@ -1,4 +1,4 @@
-# Quarkus JSON API
+# Quarkus REST JSON Schema
 
 Validate requests and responses using [JSON Schema](https://json-schema.org/) (YAML format) with Quarkus REST.
 

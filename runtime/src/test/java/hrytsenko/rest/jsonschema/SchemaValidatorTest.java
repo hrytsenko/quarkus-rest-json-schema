@@ -1,4 +1,4 @@
-package hrytsenko;
+package hrytsenko.rest.jsonschema;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
 

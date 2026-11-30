@@ -1,11 +1,13 @@
-package hrytsenko;
+package hrytsenko.rest.jsonschema.deployment;
 
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.not;
 
-import io.quarkus.test.junit.QuarkusTest;
+import hrytsenko.rest.jsonschema.ValidateRequest;
+import hrytsenko.rest.jsonschema.ValidateResponse;
+import io.quarkus.test.QuarkusExtensionTest;
 import io.restassured.http.ContentType;
 import jakarta.ws.rs.BadRequestException;
 import jakarta.ws.rs.Consumes;
@@ -17,9 +19,13 @@ import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
-@QuarkusTest
 class PhoneResourceTest {
+
+  @RegisterExtension
+  static final QuarkusExtensionTest TEST = new QuarkusExtensionTest()
+      .withApplicationRoot(jar -> jar.addClasses(PhoneResource.class));
 
   @Test
   void validRequest() {
