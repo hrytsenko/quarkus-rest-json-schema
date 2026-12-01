@@ -5,6 +5,9 @@ import jakarta.ws.rs.ConstrainedTo;
 import jakarta.ws.rs.NameBinding;
 import jakarta.ws.rs.RuntimeType;
 import jakarta.ws.rs.WebApplicationException;
+import jakarta.ws.rs.container.ContainerRequestContext;
+import jakarta.ws.rs.container.ContainerResponseContext;
+import jakarta.ws.rs.container.ContainerResponseFilter;
 import jakarta.ws.rs.container.ResourceInfo;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.ext.Provider;
@@ -36,14 +39,36 @@ public @interface ValidateResponse {
   @ConstrainedTo(RuntimeType.SERVER)
   @AllArgsConstructor
   @FieldDefaults(makeFinal = true, level = AccessLevel.PRIVATE)
-  class Interceptor implements WriterInterceptor {
+  class Interceptor implements ContainerResponseFilter, WriterInterceptor {
+
+    private static final String SUCCESSFUL = Interceptor.class.getName() + ".successful";
 
     ResourceInfo resource;
     SchemaValidator validator;
 
+    /**
+     * Records whether the response is successful, because a writer interceptor cannot see the
+     * status. This lets the interceptor skip unsuccessful responses, which are not subject to
+     * schema validation.
+     */
+    @Override
+    public void filter(ContainerRequestContext request, ContainerResponseContext response) {
+      request.setProperty(
+          SUCCESSFUL, response.getStatusInfo().getFamily() == Response.Status.Family.SUCCESSFUL);
+    }
+
     @SneakyThrows
     @Override
     public void aroundWriteTo(WriterInterceptorContext context) {
+      if (Boolean.FALSE.equals(context.getProperty(SUCCESSFUL))) {
+        log.debug(
+            "Skip validation of unsuccessful response for '{}:{}'",
+            resource.getResourceClass().getSimpleName(),
+            resource.getResourceMethod().getName());
+        context.proceed();
+        return;
+      }
+
       log.debug(
           "Validate response for '{}:{}'",
           resource.getResourceClass().getSimpleName(),

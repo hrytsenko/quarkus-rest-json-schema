@@ -81,6 +81,9 @@ When a body violates the schema, the extension logs the violations at `ERROR` le
 An invalid request is rejected with `400 Bad Request` before the resource method is called.
 An invalid response is replaced with `500 Internal Server Error`, so the invalid payload never reaches the client.
 
+Only successful (`2xx`) responses are validated against the response schema.
+Error responses, such as those built by exception mappers, are sent as they are.
+
 The annotations are checked at build time.
 The build fails with a `DeploymentException` if an annotation is placed on a class instead of a resource method,
 or if its schema is missing, blank, not valid YAML, not a YAML mapping, or not a valid JSON Schema.

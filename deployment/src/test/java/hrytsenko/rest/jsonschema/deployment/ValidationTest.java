@@ -14,7 +14,11 @@ import jakarta.ws.rs.GET;
 import jakarta.ws.rs.PUT;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.Response;
+import jakarta.ws.rs.core.Response.Status;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
@@ -66,6 +70,11 @@ class ValidationTest {
     given().when().get("/resource/invalid").then().statusCode(500).body(not(containsString("foo")));
   }
 
+  @Test
+  void errorResponse() {
+    given().when().get("/resource/error").then().statusCode(409).body(containsString("Conflict"));
+  }
+
   @Path("/resource")
   static class Resource {
 
@@ -101,6 +110,15 @@ class ValidationTest {
     @ValidateResponse(schema = SCHEMA)
     public Payload getInvalid() {
       return new Payload(null);
+    }
+
+    @GET
+    @Path("/error")
+    @Produces(MediaType.APPLICATION_JSON)
+    @ValidateResponse(schema = SCHEMA)
+    public Payload getError() {
+      throw new WebApplicationException(
+          Response.status(Status.CONFLICT).entity(Map.of("message", "Conflict")).build());
     }
 
     public record Payload(String foo) {}

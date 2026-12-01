@@ -6,6 +6,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.verify;
 
@@ -96,6 +97,43 @@ class ValidateResponseTest {
         Response.Status.INTERNAL_SERVER_ERROR.getStatusCode(), exception.getResponse().getStatus());
 
     verify(validator).validate(response, Resource.RESPONSE_SCHEMA);
+  }
+
+  @Test
+  @SneakyThrows
+  void unsuccessfulResponse() {
+    var response =
+        """
+        {
+          "message": "Conflict"
+        }
+        """;
+    var context = prepareContext(response);
+    doReturn(false).when(context).getProperty(any());
+
+    class Resource {
+
+      static final String RESPONSE_SCHEMA =
+          """
+          type: object
+          properties:
+            foo:
+              type: string
+          required:
+            - foo
+          """;
+
+      @ValidateResponse(schema = RESPONSE_SCHEMA)
+      public String operation() {
+        return response;
+      }
+    }
+    var interceptor = prepareInterceptor(Resource.class);
+
+    interceptor.aroundWriteTo(context);
+
+    verify(context).proceed();
+    verify(validator, never()).validate(any(), any());
   }
 
   @SneakyThrows
