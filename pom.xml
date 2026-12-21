@@ -36,7 +36,7 @@
     <jar-plugin.version>3.5.1</jar-plugin.version>
     <spotless-plugin.version>3.12.0</spotless-plugin.version>
 
-    <quarkus.version>4.0.1</quarkus.version>
+    <quarkus.version>4.0.2</quarkus.version>
     <lombok.version>1.18.48</lombok.version>
     <everit-json-schema.version>1.14.6</everit-json-schema.version>
 
